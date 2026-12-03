@@ -215,7 +215,8 @@
                 "com.github.jgstew.SharedDangerousProcessors/DangerousEvaluate",
                 "com.github.jgstew.SharedDangerousProcessors/DangerousRunProcessors",
                 "com.github.jgstew.SharedProcessors/FolderListFiles",
-                "com.github.jgstew.SharedDangerousProcessors/DangerousPowerShellRunner"
+                "com.github.jgstew.SharedDangerousProcessors/DangerousPowerShellRunner",
+                "com.github.jgstew.SharedProcessors/DateTimeFromEpoch"
               ]
             },
             {

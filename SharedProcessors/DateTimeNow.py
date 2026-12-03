@@ -51,6 +51,15 @@ class DateTimeNow(Processor):  # pylint: disable=invalid-name
                 "system time zone. Default: False (local time)"
             ),
         },
+        "datetime_epoch_as_int": {
+            "required": False,
+            "default": False,
+            "description": (
+                "If True, store 'datetime_now_epoch' as an int (whole seconds). "
+                "Default: False, which stores it as a string so it can be used "
+                "in %variable% substitution"
+            ),
+        },
         "datetime_strftime": {
             "required": False,
             "default": "%Y-%m-%d %H:%M:%S",
@@ -68,7 +77,10 @@ class DateTimeNow(Processor):  # pylint: disable=invalid-name
             "description": "The offset date/time in ISO 8601 format.",
         },
         "datetime_now_epoch": {
-            "description": "The offset date/time as a Unix epoch timestamp (float).",
+            "description": (
+                "The offset date/time as a Unix epoch timestamp: a string "
+                "by default, or an int if 'datetime_epoch_as_int' is True."
+            ),
         },
     }
 
@@ -85,6 +97,14 @@ class DateTimeNow(Processor):  # pylint: disable=invalid-name
 
         use_utc = bool(self.env.get("datetime_use_utc", False))
         strftime_format = self.env.get("datetime_strftime", "%Y-%m-%d %H:%M:%S")
+        # recipe values may be strings like "false", so don't rely on bool()
+        epoch_as_int = str(
+            self.env.get("datetime_epoch_as_int", False)
+        ).strip().lower() in (
+            "true",
+            "1",
+            "yes",
+        )
 
         if use_utc:
             now = datetime.datetime.now(datetime.timezone.utc)
@@ -96,7 +116,11 @@ class DateTimeNow(Processor):  # pylint: disable=invalid-name
 
         self.env["datetime_now"] = result.strftime(strftime_format)
         self.env["datetime_now_iso"] = result.isoformat()
-        self.env["datetime_now_epoch"] = result.timestamp()
+        # AutoPkg's %variable% substitution only accepts strings, so default to str
+        if epoch_as_int:
+            self.env["datetime_now_epoch"] = int(result.timestamp())
+        else:
+            self.env["datetime_now_epoch"] = str(result.timestamp())
 
         self.output(
             f"datetime_now: {self.env['datetime_now']} "
