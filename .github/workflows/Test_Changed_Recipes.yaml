@@ -128,7 +128,25 @@ jobs:
       - name: add recipe repos
         if: steps.build-list.outputs.should_run == 'true'
         run: |
-          for line in $(cat .autopkg_repos.txt); do python autopkg/Code/autopkg repo-add $line; done
+          # skip jgstew-recipes: `repo-add` would clone it from GitHub main, so
+          # shared processors added or changed in this PR would not be found.
+          for line in $(grep -vx 'jgstew-recipes' .autopkg_repos.txt); do python autopkg/Code/autopkg repo-add $line; done
+          # put this checkout first in RECIPE_SEARCH_DIRS so its recipes and
+          # SharedProcessors are the ones used (job runs on Linux: JSON prefs)
+          python - <<'PYEOF'
+          import json, os
+          path = os.path.expanduser("~/.config/Autopkg/config.json")
+          with open(path, encoding="utf-8") as f:
+              prefs = json.load(f)
+          workspace = os.environ["GITHUB_WORKSPACE"]
+          dirs = [d for d in prefs.get("RECIPE_SEARCH_DIRS", ["."]) if d != workspace]
+          prefs["RECIPE_SEARCH_DIRS"] = [workspace] + dirs
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(prefs, f, indent=2)
+          print("RECIPE_SEARCH_DIRS:", prefs["RECIPE_SEARCH_DIRS"])
+          PYEOF
+          # rebuild the recipe map so identifier lookups see this checkout
+          python autopkg/Code/autopkg generate-recipe-map
 
       - name: config git for 1 particular recipe
         if: steps.build-list.outputs.should_run == 'true'

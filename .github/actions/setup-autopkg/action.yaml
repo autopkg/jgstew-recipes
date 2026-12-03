@@ -29,3 +29,21 @@ runs:
         use-python-version: ${{ inputs.use-python-version }}
         use-autopkg-branch: ${{ inputs.use-autopkg-branch }}
         set-powershell-policy: ${{ inputs.set-powershell-policy }}
+
+    # autopkg's requirements.txt dropped PyObjC (upstream 6b663e2, 2026-10-26):
+    # the AutoPkg macOS installer ships its own Python that already includes it.
+    # CI uses a plain setup-python, so install it here or autopkglib fails with
+    # "No module named 'CoreFoundation'". Pins match the last upstream list.
+    - name: install PyObjC on macOS
+      if: runner.os == 'macOS'
+      shell: bash
+      run: >-
+        pip install
+        pyobjc-core==11.1
+        pyobjc-framework-cocoa==11.1
+        pyobjc-framework-coreservices==11.1
+        pyobjc-framework-fsevents==11.1
+        pyobjc-framework-launchservices==11.1
+        pyobjc-framework-quartz==11.1
+        pyobjc-framework-security==11.1
+        pyobjc-framework-systemconfiguration==11.1
