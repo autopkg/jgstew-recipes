@@ -1,0 +1,64 @@
+---
+Description: Test DateTimeFromEpoch Processor (with DateTimeNow round-trip)
+Identifier: com.github.jgstew.test.DateTimeFromEpoch
+Input:
+  NAME: DateTimeFromEpochTest
+MinimumVersion: "2.4.1"
+Process:
+  # `SharedUtilityMethods` must come first
+  - Processor: com.github.jgstew.SharedProcessors/SharedUtilityMethods
+
+  # NOTE: AutoPkg env values persist between processors, so the default-format
+  # case must run first, before any step sets `datetime_strftime`. (The default
+  # "%Y-%m-%dT%H:%M:%SZ" can't be passed explicitly in a recipe: AutoPkg
+  # mis-reads the "%dT%" run as a variable substitution.)
+  - Processor: com.github.jgstew.SharedProcessors/DateTimeFromEpoch
+    Arguments:
+      # default format: %Y-%m-%dT%H:%M:%SZ
+      datetime_epoch: "1646850394"
+
+  - Processor: com.github.jgstew.SharedProcessors/AssertInputContainsString
+    Arguments:
+      input_string: "%datetime_parsed%"
+      assert_string: "2022-03-09T18:26:34Z"
+
+  - Processor: com.github.jgstew.SharedProcessors/DateTimeFromEpoch
+    Arguments:
+      datetime_epoch: "1627948800"
+      datetime_strftime: "%m/%d/%Y"
+
+  - Processor: com.github.jgstew.SharedProcessors/AssertInputContainsString
+    Arguments:
+      input_string: "%datetime_parsed%"
+      assert_string: "08/03/2021"
+
+  - Processor: com.github.jgstew.SharedProcessors/DateTimeFromEpoch
+    Arguments:
+      # milliseconds, detected automatically
+      datetime_epoch: "1646850394000"
+      datetime_strftime: "%Y-%m-%d"
+      datetime_parsed_name: SourceReleaseDate
+
+  - Processor: com.github.jgstew.SharedProcessors/AssertInputContainsString
+    Arguments:
+      input_string: "%SourceReleaseDate%"
+      assert_string: "2022-03-09"
+
+  # ---- round-trip: DateTimeNow epoch -> DateTimeFromEpoch ----
+  # both format the same instant in UTC with the same format, so they must match
+  - Processor: com.github.jgstew.SharedProcessors/DateTimeNow
+    Arguments:
+      datetime_offset_hours: 0
+      datetime_use_utc: true
+      datetime_strftime: "%Y-%m-%d %H:%M:%S"
+
+  - Processor: com.github.jgstew.SharedProcessors/DateTimeFromEpoch
+    Arguments:
+      datetime_epoch: "%datetime_now_epoch%"
+      datetime_strftime: "%Y-%m-%d %H:%M:%S"
+      datetime_parsed_name: datetime_now_from_epoch
+
+  - Processor: com.github.jgstew.SharedProcessors/AssertInputContainsString
+    Arguments:
+      input_string: "%datetime_now_from_epoch%"
+      assert_string: "%datetime_now%"
