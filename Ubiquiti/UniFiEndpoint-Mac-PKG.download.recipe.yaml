@@ -1,0 +1,12 @@
+---
+Description: Downloads the latest UniFi Endpoint desktop app for macOS (Intel and Apple Silicon PKG)
+Identifier: com.github.jgstew.download.UniFiEndpoint-Mac-PKG
+Input:
+  NAME: UniFiEndpoint-Mac-PKG
+  UBNT_PRODUCT: uid-identity-standard-desktop-app
+  UBNT_PLATFORM: macOS
+  filename: UniFiEndpoint-Mac.pkg
+MinimumVersion: "2.4.1"
+ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win-EXE
+Process:
+  - Processor: EndOfCheckPhase

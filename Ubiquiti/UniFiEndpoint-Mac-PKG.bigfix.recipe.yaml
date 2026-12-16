@@ -1,0 +1,48 @@
+---
+Description: Generates BigFix Install/Update and Update-only Tasks for the latest UniFi Endpoint desktop app for macOS (PKG). Input Template_InstallPath is the app bundle path used in relevance (the `Template_` prefix is stripped, so the template uses `{{InstallPath}}`). Input Template_MinimumOSVersion is the minimum macOS version used in relevance.
+Identifier: com.github.jgstew.bigfix.UniFiEndpoint-Mac-PKG
+Input:
+  NAME: UniFiEndpoint-Mac-PKG
+  DisplayName: UniFi Endpoint
+  # the PKG is not relocatable; it installs the app here:
+  Template_InstallPath: /Applications/UniFi Endpoint.app
+  # LSMinimumSystemVersion of the app is 13.0 (the PKG's own volume check only requires 11.0,
+  #   so on macOS 11-12 it would install an app that cannot launch):
+  Template_MinimumOSVersion: "13"
+MinimumVersion: "2.4.1"
+ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Mac-PKG
+Process:
+  # The PKG (rather than the DMG) is used because it also installs, as root from the signed package,
+  #   the privileged helper `/Library/PrivilegedHelperTools/com.ui.uid.standard-desktop.privilegedtool`
+  #   and its LaunchDaemon; its preinstall quits a running app, its postinstall reloads the helper
+  #   and relaunches the app for the logged-in user.
+  # `version` is `x.y.z` from the download recipe (e.g. `4.3.0`), which matches the app's
+  #   CFBundleShortVersionString; CFBundleVersion is only the build number (e.g. `368`).
+  # uses the `download_info` dictionary (url, size, sha1, sha256) from URLDownloaderPython:
+  - Processor: com.github.jgstew.SharedProcessors/BigFixPrefetchItem
+
+  - Processor: com.github.jgstew.SharedProcessors/BigFixSetupTemplateDictionary
+
+  - Processor: com.github.jgstew.SharedProcessors/TemplateDictionaryAppendInput
+
+  - Processor: com.github.jgstew.SharedProcessors/ContentFromTemplate
+    Arguments:
+      # use UNIX style paths so this works on Windows and non-Windows:
+      template_file_path: ./Ubiquiti/UniFiEndpoint-Mac-PKG-Install_Update.bes.mustache
+      content_file_pathname: "%RECIPE_CACHE_DIR%/%NAME%-InstallUpdate.bes"
+
+  - Processor: com.github.jgstew.SharedProcessors/BESImport
+
+  - Processor: com.github.jgstew.SharedProcessors/BigFixActioner
+
+  # create update(patch) only content:
+  - Processor: com.github.jgstew.SharedProcessors/TemplateDictionaryAppend
+    Arguments:
+      append_key: "patch"
+      append_value: true
+
+  - Processor: com.github.jgstew.SharedProcessors/ContentFromTemplate
+    Arguments:
+      content_file_pathname: "%RECIPE_CACHE_DIR%/%NAME%-Update.bes"
+
+  - Processor: com.github.jgstew.SharedProcessors/BESImport
