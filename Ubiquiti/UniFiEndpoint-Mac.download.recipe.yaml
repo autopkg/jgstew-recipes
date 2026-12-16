@@ -7,6 +7,6 @@ Input:
   UBNT_PLATFORM: macOS
   filename: UniFiEndpoint-Mac.dmg
 MinimumVersion: "2.4.1"
-ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win
+ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win-EXE
 Process:
   - Processor: EndOfCheckPhase

@@ -28,8 +28,9 @@ duplicate that content here - this file only adds agent-specific notes.
   `BESImport` imports the content into that real BigFix server and
   `BigFixActioner` creates an Offer action. To test only the generated `.bes`
   files, hide the config by pointing `HOME` at an empty folder while keeping the
-  Python user packages:
-  `HOME=<empty dir> PYTHONUSERBASE="$(/usr/local/autopkg/python -m site --user-base)" autopkg run ...`.
+  Python user packages (`PYTHONUSERBASE` must come first, so it is resolved
+  before `HOME` changes):
+  `PYTHONUSERBASE="$(/usr/local/autopkg/python -m site --user-base)" HOME=<empty dir> autopkg run ...`.
   Passing `besapi_conf_file` does not help: it adds a config path, it never
   replaces the defaults. CI already skips `*.bigfix.recipe.yaml`.
 - **`%var%` substitution only works for strings**: putting a dict variable such

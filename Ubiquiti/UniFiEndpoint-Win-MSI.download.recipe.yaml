@@ -7,6 +7,6 @@ Input:
   UBNT_PLATFORM: windows
   filename: UniFiEndpoint-Win-x64.msi
 MinimumVersion: "2.4.1"
-ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win
+ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win-EXE
 Process:
   - Processor: EndOfCheckPhase

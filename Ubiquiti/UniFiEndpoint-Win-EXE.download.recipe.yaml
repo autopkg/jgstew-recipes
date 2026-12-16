@@ -2,9 +2,9 @@
 Description: Downloads the latest UniFi Endpoint desktop app for Windows (64-bit EXE). Input UBNT_PRODUCT and UBNT_PLATFORM select the build from the Ubiquiti firmware API; child recipes override them for other platforms and formats.
 # https://ui.com/download/app/endpoint-desktop
 # UniFi Endpoint for Windows/macOS is published under the older `uid-identity-standard-desktop-app*` product names.
-Identifier: com.github.jgstew.download.UniFiEndpoint-Win
+Identifier: com.github.jgstew.download.UniFiEndpoint-Win-EXE
 Input:
-  NAME: UniFiEndpoint-Win
+  NAME: UniFiEndpoint-Win-EXE
   DisplayName: UniFi Endpoint
   UBNT_PRODUCT: uid-identity-standard-desktop-app
   UBNT_PLATFORM: windows

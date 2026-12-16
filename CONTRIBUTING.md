@@ -88,7 +88,7 @@ To run a recipe against this checkout (rather than a copy added with
 
 ```sh
 autopkg run -v --search-dir . --search-dir ./SharedProcessors \
-  -k CACHE_DIR=/tmp/autopkg-cache Ubiquiti/UniFiEndpoint-Win.download.recipe.yaml
+  -k CACHE_DIR=/tmp/autopkg-cache Ubiquiti/UniFiEndpoint-Win-EXE.download.recipe.yaml
 ```
 
 The convention checkers now live in the
