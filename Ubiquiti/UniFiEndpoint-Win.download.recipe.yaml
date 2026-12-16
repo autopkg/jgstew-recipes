@@ -14,11 +14,13 @@ Input:
   user_agent: Mozilla/5.0
 MinimumVersion: "2.4.1"
 Process:
-  # get version, SHA256, and download URL of the latest build from the Ubiquiti firmware API (JSON):
+  # get version, SHA256, and download URL of the latest build from the Ubiquiti firmware API (JSON).
+  # version_api is the raw API version without the leading `v` (e.g. `3.7.6+321`, `1.1.7-28`),
+  # version is truncated to `x.y.z` (e.g. `3.7.6`), the build number has never been the only difference between releases:
   - Processor: URLTextSearcher
     Arguments:
       url: "https://fw-update.ui.com/api/v2/firmware-latest?filter=eq~~product~~%UBNT_PRODUCT%&filter=eq~~platform~~%UBNT_PLATFORM%&filter=eq~~channel~~%UBNT_CHANNEL%"
-      re_pattern: '"sha256_checksum":"(?P<ubnt_sha256>[0-9a-f]{64})".*?"version":"v?(?P<version>[^"]+)".*?"data":\{"href":"(?P<url>https://[^"]+)"'
+      re_pattern: '"sha256_checksum":"(?P<ubnt_sha256>[0-9a-f]{64})".*?"version":"v?(?P<version_api>(?P<version>\d+\.\d+\.\d+)[^"]*)".*?"data":\{"href":"(?P<url>https://[^"]+)"'
 
   - Processor: com.github.jgstew.SharedProcessors/URLDownloaderPython
     Arguments:

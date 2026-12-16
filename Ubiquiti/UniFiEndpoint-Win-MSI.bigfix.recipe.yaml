@@ -8,19 +8,8 @@ Input:
 MinimumVersion: "2.4.1"
 ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win-MSI
 Process:
-  # the API version (e.g. `3.7.6+321`) is not a valid BigFix version,
-  # use the MSI ProductVersion (e.g. `3.7.6.321`) which matches the registry DisplayVersion:
-  - Processor: com.github.jgstew.SharedProcessors/FileMsiGetProperty
-    Arguments:
-      custom_msi_property2: ProductName
-      custom_msi_output2: DisplayName
-
-  # verify version is set correctly, at least major.minor:
-  - Processor: com.github.jgstew.SharedProcessors/TextSearcher
-    Arguments:
-      input_string: "%version%"
-      re_pattern: '^\d+\.\d+'
-
+  # `version` is `x.y.z` from the download recipe (e.g. `3.7.6`); BigFix version comparisons
+  # treat `3.7.6` as equal to the registry DisplayVersion `3.7.6.321`.
   # uses the `download_info` dictionary (url, size, sha1, sha256) from URLDownloaderPython:
   - Processor: com.github.jgstew.SharedProcessors/BigFixPrefetchItem
 
