@@ -1,0 +1,43 @@
+---
+Description: Generates BigFix Install/Update and Update-only Tasks for the latest UniFi Endpoint desktop app for Windows (64-bit EXE). Input 64BitOnly restricts task relevance to 64-bit systems when True.
+Identifier: com.github.jgstew.bigfix.UniFiEndpoint-Win-EXE
+Input:
+  NAME: UniFiEndpoint-Win-EXE
+  DisplayName: UniFi Endpoint
+  64BitOnly: TRUE
+MinimumVersion: "2.4.1"
+ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win-EXE
+Process:
+  # The EXE is a WiX Burn bundle (`/quiet /norestart`) that installs the same MSI as the MSI recipe,
+  # and registers its own uninstall entry: DisplayName `UniFi Endpoint`, DisplayVersion `3.7.6.321`.
+  # The template title ends in ` - EXE` so it does not collide with the MSI task's title in BESImport.
+  # `version` is `x.y.z` from the download recipe (e.g. `3.7.6`); BigFix version comparisons
+  # treat `3.7.6` as equal to the registry DisplayVersion `3.7.6.321`.
+  # uses the `download_info` dictionary (url, size, sha1, sha256) from URLDownloaderPython:
+  - Processor: com.github.jgstew.SharedProcessors/BigFixPrefetchItem
+
+  - Processor: com.github.jgstew.SharedProcessors/BigFixSetupTemplateDictionary
+
+  - Processor: com.github.jgstew.SharedProcessors/TemplateDictionaryAppendInput
+
+  - Processor: com.github.jgstew.SharedProcessors/ContentFromTemplate
+    Arguments:
+      # use UNIX style paths so this works on Windows and non-Windows:
+      template_file_path: ./Ubiquiti/UniFiEndpoint-Win-EXE-Install_Update.bes.mustache
+      content_file_pathname: "%RECIPE_CACHE_DIR%/%NAME%-InstallUpdate.bes"
+
+  - Processor: com.github.jgstew.SharedProcessors/BESImport
+
+  - Processor: com.github.jgstew.SharedProcessors/BigFixActioner
+
+  # create update(patch) only content:
+  - Processor: com.github.jgstew.SharedProcessors/TemplateDictionaryAppend
+    Arguments:
+      append_key: "patch"
+      append_value: true
+
+  - Processor: com.github.jgstew.SharedProcessors/ContentFromTemplate
+    Arguments:
+      content_file_pathname: "%RECIPE_CACHE_DIR%/%NAME%-Update.bes"
+
+  - Processor: com.github.jgstew.SharedProcessors/BESImport
