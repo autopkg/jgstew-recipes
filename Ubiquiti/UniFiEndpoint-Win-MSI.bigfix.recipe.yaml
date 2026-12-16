@@ -1,0 +1,51 @@
+---
+Description: Generates BigFix Install/Update and Update-only Tasks for the latest UniFi Endpoint desktop app for Windows (64-bit MSI). Input 64BitOnly restricts task relevance to 64-bit systems when True.
+Identifier: com.github.jgstew.bigfix.UniFiEndpoint-Win-MSI
+Input:
+  NAME: UniFiEndpoint-Win-MSI
+  DisplayName: UniFi Endpoint
+  64BitOnly: TRUE
+MinimumVersion: "2.4.1"
+ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win-MSI
+Process:
+  # the API version (e.g. `3.7.6+321`) is not a valid BigFix version,
+  # use the MSI ProductVersion (e.g. `3.7.6.321`) which matches the registry DisplayVersion:
+  - Processor: com.github.jgstew.SharedProcessors/FileMsiGetProperty
+    Arguments:
+      custom_msi_property2: ProductName
+      custom_msi_output2: DisplayName
+
+  # verify version is set correctly, at least major.minor:
+  - Processor: com.github.jgstew.SharedProcessors/TextSearcher
+    Arguments:
+      input_string: "%version%"
+      re_pattern: '^\d+\.\d+'
+
+  # uses the `download_info` dictionary (url, size, sha1, sha256) from URLDownloaderPython:
+  - Processor: com.github.jgstew.SharedProcessors/BigFixPrefetchItem
+
+  - Processor: com.github.jgstew.SharedProcessors/BigFixSetupTemplateDictionary
+
+  - Processor: com.github.jgstew.SharedProcessors/TemplateDictionaryAppendInput
+
+  - Processor: com.github.jgstew.SharedProcessors/ContentFromTemplate
+    Arguments:
+      # use UNIX style paths so this works on Windows and non-Windows:
+      template_file_path: ./Ubiquiti/UniFiEndpoint-Win-MSI-Install_Update.bes.mustache
+      content_file_pathname: "%RECIPE_CACHE_DIR%/%NAME%-InstallUpdate.bes"
+
+  - Processor: com.github.jgstew.SharedProcessors/BESImport
+
+  - Processor: com.github.jgstew.SharedProcessors/BigFixActioner
+
+  # create update(patch) only content:
+  - Processor: com.github.jgstew.SharedProcessors/TemplateDictionaryAppend
+    Arguments:
+      append_key: "patch"
+      append_value: true
+
+  - Processor: com.github.jgstew.SharedProcessors/ContentFromTemplate
+    Arguments:
+      content_file_pathname: "%RECIPE_CACHE_DIR%/%NAME%-Update.bes"
+
+  - Processor: com.github.jgstew.SharedProcessors/BESImport
