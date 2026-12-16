@@ -17,7 +17,7 @@ This task will download and install "{{DisplayName}} v{{version}}" package onto 
 		{{#patch}}
 		<Relevance><![CDATA[exists folder "{{InstallPath}}"]]></Relevance>
 		{{/patch}}
-		<Relevance><![CDATA[not exists (it as string as version) whose (it >= "{{version}}") of values "CFBundleShortVersionString" of dictionaries of files "Contents/Info.plist" of folders "{{InstallPath}}"]]></Relevance>
+		<Relevance><![CDATA[not exists versions whose (it >= "{{version}}") of folders "{{InstallPath}}"]]></Relevance>
 		<Category></Category>
 		<DownloadSize>{{DownloadSize}}{{^DownloadSize}}0{{/DownloadSize}}</DownloadSize>
 		<Source>{{DisplayName}}</Source>

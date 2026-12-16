@@ -17,7 +17,8 @@ Process:
   #   and its LaunchDaemon; its preinstall quits a running app, its postinstall reloads the helper
   #   and relaunches the app for the logged-in user.
   # `version` is `x.y.z` from the download recipe (e.g. `4.3.0`), which matches the app's
-  #   CFBundleShortVersionString; CFBundleVersion is only the build number (e.g. `368`).
+  #   CFBundleShortVersionString, which BigFix returns as `version of folder` (verified with QnA);
+  #   CFBundleVersion is only the build number (e.g. `368`), returned as `bundle version of folder`.
   # uses the `download_info` dictionary (url, size, sha1, sha256) from URLDownloaderPython:
   - Processor: com.github.jgstew.SharedProcessors/BigFixPrefetchItem
 
