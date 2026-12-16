@@ -1,0 +1,12 @@
+---
+Description: Downloads the latest UniFi Endpoint desktop app for Windows (64-bit MSI)
+Identifier: com.github.jgstew.download.UniFiEndpoint-Win-MSI
+Input:
+  NAME: UniFiEndpoint-Win-MSI
+  UBNT_PRODUCT: uid-identity-standard-desktop-app-msi
+  UBNT_PLATFORM: windows
+  filename: UniFiEndpoint-Win-x64.msi
+MinimumVersion: "2.4.1"
+ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win
+Process:
+  - Processor: EndOfCheckPhase

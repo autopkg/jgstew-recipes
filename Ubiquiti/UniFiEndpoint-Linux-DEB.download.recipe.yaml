@@ -1,0 +1,12 @@
+---
+Description: Downloads the latest UniFi Endpoint desktop app for Linux (64-bit DEB)
+Identifier: com.github.jgstew.download.UniFiEndpoint-Linux-DEB
+Input:
+  NAME: UniFiEndpoint-Linux-DEB
+  UBNT_PRODUCT: unifi-endpoint-desktop-app-deb
+  UBNT_PLATFORM: linux
+  filename: UniFiEndpoint-Linux-x64.deb
+MinimumVersion: "2.4.1"
+ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win
+Process:
+  - Processor: EndOfCheckPhase
