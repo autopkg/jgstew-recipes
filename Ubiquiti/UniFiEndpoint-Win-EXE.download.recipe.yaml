@@ -1,0 +1,44 @@
+---
+Description: Downloads the latest UniFi Endpoint desktop app for Windows (64-bit EXE). Input UBNT_PRODUCT and UBNT_PLATFORM select the build from the Ubiquiti firmware API; child recipes override them for other platforms and formats.
+# https://ui.com/download/app/endpoint-desktop
+# UniFi Endpoint for Windows/macOS is published under the older `uid-identity-standard-desktop-app*` product names.
+Identifier: com.github.jgstew.download.UniFiEndpoint-Win-EXE
+Input:
+  NAME: UniFiEndpoint-Win-EXE
+  DisplayName: UniFi Endpoint
+  UBNT_PRODUCT: uid-identity-standard-desktop-app
+  UBNT_PLATFORM: windows
+  UBNT_CHANNEL: release
+  filename: UniFiEndpoint-Win-x64.exe
+  # fw-download.ubnt.com returns HTTP 403 for the default `Python-urllib` user agent:
+  user_agent: Mozilla/5.0
+MinimumVersion: "2.4.1"
+Process:
+  # get version, SHA256, and download URL of the latest build from the Ubiquiti firmware API (JSON).
+  # version_api is the raw API version without the leading `v` (e.g. `3.7.6+321`, `1.1.7-28`),
+  # version is truncated to `x.y.z` (e.g. `3.7.6`), the build number has never been the only difference between releases:
+  - Processor: URLTextSearcher
+    Arguments:
+      url: "https://fw-update.ui.com/api/v2/firmware-latest?filter=eq~~product~~%UBNT_PRODUCT%&filter=eq~~platform~~%UBNT_PLATFORM%&filter=eq~~channel~~%UBNT_CHANNEL%"
+      re_pattern: '"sha256_checksum":"(?P<ubnt_sha256>[0-9a-f]{64})".*?"version":"v?(?P<version_api>(?P<version>\d+\.\d+\.\d+)[^"]*)".*?"data":\{"href":"(?P<url>https://[^"]+)"'
+
+  - Processor: com.github.jgstew.SharedProcessors/URLDownloaderPython
+    Arguments:
+      #download_version: "%version%"
+      COMPUTE_HASHES: True
+
+  # verify the SHA256 computed by URLDownloaderPython (COMPUTE_HASHES) matches the one published by the API.
+  # URLDownloaderPython stores its hashes in the `download_info` dictionary (passed by name, not `%download_info%`):
+  - Processor: com.github.jgstew.SharedProcessors/DictionaryKeyRead
+    Arguments:
+      input_dictionary: download_info
+      dictionary_key: file_sha256
+      output_variable: download_sha256
+
+  # ubnt_sha256 is always exactly 64 hex chars (from the URLTextSearcher regex), so contains == equals here:
+  - Processor: com.github.jgstew.SharedProcessors/AssertInputContainsString
+    Arguments:
+      input_string: "%download_sha256%"
+      assert_string: "%ubnt_sha256%"
+
+  - Processor: EndOfCheckPhase

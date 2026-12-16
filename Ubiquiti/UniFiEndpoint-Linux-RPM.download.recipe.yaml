@@ -1,0 +1,12 @@
+---
+Description: Downloads the latest UniFi Endpoint desktop app for Linux (64-bit RPM)
+Identifier: com.github.jgstew.download.UniFiEndpoint-Linux-RPM
+Input:
+  NAME: UniFiEndpoint-Linux-RPM
+  UBNT_PRODUCT: unifi-endpoint-desktop-app-rpm
+  UBNT_PLATFORM: linux
+  filename: UniFiEndpoint-Linux-x64.rpm
+MinimumVersion: "2.4.1"
+ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win-EXE
+Process:
+  - Processor: EndOfCheckPhase
