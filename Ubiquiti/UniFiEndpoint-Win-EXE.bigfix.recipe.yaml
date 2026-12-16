@@ -10,7 +10,7 @@ ParentRecipe: com.github.jgstew.download.UniFiEndpoint-Win-EXE
 Process:
   # The EXE is a WiX Burn bundle (`/quiet /norestart`) that installs the same MSI as the MSI recipe,
   # and registers its own uninstall entry: DisplayName `UniFi Endpoint`, DisplayVersion `3.7.6.321`.
-  # The template title ends in ` - EXE` so it does not collide with the MSI task's title in BESImport.
+  # The task title says `(EXE)` (the MSI task says `(MSI)`) so the two do not collide in BESImport.
   # `version` is `x.y.z` from the download recipe (e.g. `3.7.6`); BigFix version comparisons
   # treat `3.7.6` as equal to the registry DisplayVersion `3.7.6.321`.
   # uses the `download_info` dictionary (url, size, sha1, sha256) from URLDownloaderPython:
