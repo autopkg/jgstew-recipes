@@ -82,6 +82,15 @@ pre-commit run check-recipe-conventions --all-files
 ./test_processors_load.sh         # imports every processor to confirm it loads
 ```
 
+To run a recipe against this checkout (rather than a copy added with
+`autopkg repo-add`), point AutoPkg at the checkout and its processors. Overriding
+`CACHE_DIR` is optional; it keeps test downloads out of the normal AutoPkg cache:
+
+```sh
+autopkg run -v --search-dir . --search-dir ./SharedProcessors \
+  -k CACHE_DIR=/tmp/autopkg-cache Ubiquiti/UniFiEndpoint-Win.download.recipe.yaml
+```
+
 The convention checkers now live in the
 [jgstew/pre-commit-jgstew](https://github.com/jgstew/pre-commit-jgstew) repo as
 the `check-processor-conventions` and `check-recipe-conventions` hooks (wired up
