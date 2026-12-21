@@ -56,7 +56,7 @@ repos:
         args: [-c=.yamllint.yaml]
 
   - repo: https://github.com/PyCQA/isort
-    rev: 10.0.0b3
+    rev: 10.0.0b4
     hooks:
       - id: isort
 
